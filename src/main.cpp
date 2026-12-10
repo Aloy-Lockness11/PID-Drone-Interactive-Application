@@ -1,10 +1,13 @@
 #include "config/ConfigLoader.hpp"
 #include "engine/config/PhysicsConfigLoader.hpp"
+#include "entities/Drone.hpp"
+#include "simulation/FixedTimestep.hpp"
+
 #include <exception>
 #include <iostream>
 #include <algorithm>
 #include <SFML/Graphics.hpp>
-#include "entities/Drone.hpp"
+
 
 int main()
 {
@@ -57,11 +60,8 @@ int main()
 
     sf::Clock clock;
 
-    const double fixedDt =
-        1.0 / static_cast<double>(timingConfig.physicsUpdateHz);
-
-    double accumulator = 0.0; // Accumulator that keeps track of the elapsed time for fixed-step physics updates
-
+    // Manages fixed physics updates independently of rendering
+    FixedTimestep scheduler(timingConfig);
     
     // Window Set Framerate Limit
     window.setFramerateLimit(config.fpsLimit);
@@ -70,18 +70,20 @@ int main()
     {
         //STEP 1: Calculate the time 
 
-        // Get the elapsed time since the last frame and clamp it to the maximum frame time
-        
-        const double frameTime = std::min(
-            static_cast<double>(clock.restart().asSeconds()),
-            timingConfig.maxFrameTimeSeconds
-        );
-        
-        // Add the frame time to the accumulator for fixed-step physics updates
-        accumulator += frameTime;
+       
+        // Measure elapsed real-world time
+        const double frameTime =
+            static_cast<double>(clock.restart().asSeconds());
 
-        // Calculate the fixed-step physics updates based on the accumulator
-        const float dt = static_cast<float>(frameTime);
+        // Add elapsed time to the scheduler
+        // FixedTimestep handles frame-time clamping internally
+        scheduler.addFrameTime(frameTime);
+
+        // Temporary graphical controls still use elapsed frame time
+        const float dt = static_cast<float>(
+            std::min(frameTime, timingConfig.maxFrameTimeSeconds)
+        );
+
 
 
         while (const auto event = window.pollEvent())
@@ -131,9 +133,10 @@ int main()
 
 
         //STEP 3: Update physics using a fixed timestep
-        while (accumulator >= fixedDt)
+        
+
+        while (scheduler.hasPendingStep())
         {
-            // Apply horizontal forces for this physics step
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
             {
                 drone.applyHorizontalForce(
@@ -148,11 +151,11 @@ int main()
                 );
             }
 
-            // Advance physics by a fixed amount of time
-            drone.update(static_cast<float>(fixedDt));
+            // Advance physics by one fixed timestep
+            drone.update(static_cast<float>(scheduler.getFixedDt()));
 
-            // Subtract the time we've simulated
-            accumulator -= fixedDt;
+            // Mark the physics step as completed
+            scheduler.consumeStep();
         }
 
 
