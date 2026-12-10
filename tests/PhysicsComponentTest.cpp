@@ -73,7 +73,10 @@ TEST(PhysicsComponentTest, ForcesAccumulate)
 // Test that whether forces reset after each update
 TEST(PhysicsComponentTest, ForcesResetAfterUpdate)
 {
-    PhysicsComponent physics;
+    PhysicsConfig config;
+    config.linearDamping = 0.0f;
+
+    PhysicsComponent physics(1.0f, config);
 
     // Apply 10 N during the first simulation step
     physics.applyForce(10.0f, 0.0f);
@@ -90,6 +93,33 @@ TEST(PhysicsComponentTest, ForcesResetAfterUpdate)
 
     // Position increases another 10 metres
     EXPECT_NEAR(15.0f, physics.getPositionX(), 0.0001f);
+}
+
+
+// Test that the physics component correctly applies linear damping
+TEST(PhysicsComponentTest, AppliesConfiguredDamping)
+{
+    // Configure the physics component
+    PhysicsConfig config;
+    config.linearDamping = 0.5f;
+
+    PhysicsComponent physics(1.0f, config);
+
+    // Accelerate the object from rest
+    physics.applyForce(10.0f, 0.0f);
+    physics.update(0.1f);
+
+    const float initialVelocity = physics.getVelocityX();
+
+    // Release the force and allow damping to act
+    physics.update(0.1f);
+
+    const float finalVelocity = physics.getVelocityX();
+
+    // The object should slow down
+    EXPECT_GT(initialVelocity, 0.0f);
+    EXPECT_GT(finalVelocity, 0.0f);
+    EXPECT_LT(finalVelocity, initialVelocity);
 }
 
 

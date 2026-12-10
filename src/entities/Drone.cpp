@@ -6,7 +6,7 @@ Drone::Drone(
     const RenderingConfig& renderingConfig,
     const PhysicsConfig& physicsConfig)
     : config(renderingConfig),
-      physicsConfig(physicsConfig)
+      physics(1.0f, physicsConfig)
 {
     // Position of the complete drone in the window
     setPosition({
@@ -84,20 +84,9 @@ void Drone::applyHorizontalForce(float force)
 
 
 
+
 void Drone::update(float dt)
 {
-    
-    // F_drag = -m * k * v
-    // k comes from the physics configuration
-    const float dragForce =
-        -physics.getMass() *
-        physicsConfig.linearDamping *
-        physics.getVelocityX();
-
-
-    // Add drag to the accumulated forces
-    physics.applyForce(dragForce, 0.f);
-
     // Settle small horizontal velocities to zero
     physics.settleHorizontalVelocity(0.04f);
 
@@ -105,7 +94,7 @@ void Drone::update(float dt)
     physics.update(dt);
 
     // Convert physical X position to screen pixels
-    float screenX =
+    const float screenX =
         config.toScreenX(physics.getPositionX());
 
     // Preserve manual vertical movement for now

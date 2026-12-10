@@ -1,8 +1,13 @@
 
 #pragma once
 
+#include "engine/config/PhysicsConfig.hpp"
+
 class PhysicsComponent {
 private:
+    // Physics configuration
+    PhysicsConfig config;
+
     // Physical properties
     float mass = 1.0f;
 
@@ -19,7 +24,10 @@ private:
     float forceY = 0.0f;
 
 public:
-    PhysicsComponent();
+    explicit PhysicsComponent(
+        float mass = 1.0f,
+        const PhysicsConfig& config = PhysicsConfig{}
+    );
 
     void applyForce(float fx, float fy);
     void update(float dt);
@@ -31,6 +39,6 @@ public:
     float getVelocityY() const;
 
     float getMass() const;
-    
+
     void settleHorizontalVelocity(float threshold);
 };

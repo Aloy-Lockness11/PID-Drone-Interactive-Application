@@ -12,10 +12,6 @@ private:
     
     // Adds RenderingConfig to the drone for rendering purposes
     RenderingConfig config;
-
-    // Adds PhysicsConfig to the drone for physics calculations
-    PhysicsConfig physicsConfig;
-
     // Adds physics engine capabilities to the drone
     PhysicsComponent physics;
 
@@ -38,7 +34,7 @@ public:
         const PhysicsConfig& physicsConfig
     );
 
-    // Set the horizontal acceleration of the drone
+    // Apply a horizontal force in newtons
     void applyHorizontalForce(float force);
     void update(float dt);
 

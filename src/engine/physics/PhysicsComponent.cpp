@@ -1,9 +1,12 @@
 #include "PhysicsComponent.hpp"
 #include <cmath>
 
-PhysicsComponent::PhysicsComponent()
+PhysicsComponent::PhysicsComponent(
+    float mass,
+    const PhysicsConfig& config)
+    : config(config),
+      mass(mass)
 {
-
 }
 
 void PhysicsComponent::applyForce(float fx, float fy)
@@ -15,6 +18,14 @@ void PhysicsComponent::applyForce(float fx, float fy)
 
 void PhysicsComponent::update(float dt)
 {
+
+    // Apply linear damping to horizontal movement
+    // F_damping = -m * k * v
+    const float dampingForceX =
+        -mass * config.linearDamping * velocityX;
+
+    forceX += dampingForceX;
+
     // Calculate acceleration using Newton's second law
     float accelerationX = forceX / mass;
     float accelerationY = forceY / mass;
