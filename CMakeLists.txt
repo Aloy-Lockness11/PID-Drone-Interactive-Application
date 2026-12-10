@@ -60,6 +60,7 @@ add_executable(physics_tests
     tests/ControlsConfigLoaderTest.cpp
     tests/RenderingConfigLoaderTest.cpp
     tests/PhysicsConfigLoaderTest.cpp
+    tests/SimulationConfigLoaderTest.cpp
 
     src/config/ConfigLoader.cpp
 )

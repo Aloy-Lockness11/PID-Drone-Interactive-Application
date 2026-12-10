@@ -6,6 +6,8 @@
 #include <stdexcept>
 #include <cmath>
 
+
+
 //CONTROLS CONFIG 
 
 // Load the controls configuration from a TOML file.
@@ -70,6 +72,52 @@ ControlsConfig ConfigLoader::parseControls(
         static_cast<float>(*pitchSpeed)
     };
 
+}
+
+//SIMULATION TIMING CONFIG
+
+SimulationTimingConfig ConfigLoader::loadSimulation(
+    const std::string& filePath)
+{
+    auto data = toml::parse_file(filePath);
+
+    return parseSimulation(data);
+}
+
+SimulationTimingConfig ConfigLoader::parseSimulation(
+    const toml::table& data)
+{
+    auto simulation = data["simulation"];
+
+    auto physicsHz =
+        simulation["physics_update_hz"].value<int64_t>();
+
+    auto maxFrameTime =
+        simulation["max_frame_time_seconds"].value<double>();
+
+    // Validate physics update frequency
+    if (!physicsHz || *physicsHz < 1 || *physicsHz > 1000)
+    {
+        throw std::runtime_error(
+            "physics_update_hz must be between 1 and 1000"
+        );
+    }
+
+    // Validate maximum frame time
+    if (!maxFrameTime ||
+        !std::isfinite(*maxFrameTime) ||
+        *maxFrameTime <= 0.0 ||
+        *maxFrameTime > 1.0)
+    {
+        throw std::runtime_error(
+            "max_frame_time_seconds must be greater than 0 and at most 1"
+        );
+    }
+
+    return SimulationTimingConfig{
+        static_cast<int>(*physicsHz),
+        *maxFrameTime
+    };
 }
 
 //RENDERING CONFIG 

@@ -11,8 +11,15 @@
 class ConfigLoader
 {
 public:
+    // SIMULATION TIMING CONFIG
+    // Load and parse the simulation timing configuration from a TOML file.
     static SimulationTimingConfig loadSimulation(
         const std::string& filePath
+    );
+
+    // Parse the simulation timing configuration from the TOML data.
+    static SimulationTimingConfig parseSimulation(
+        const toml::table& data
     );
 
     // CONTROLS CONFIG

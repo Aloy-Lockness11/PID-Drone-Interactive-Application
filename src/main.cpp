@@ -11,6 +11,7 @@ int main()
     ControlsConfig controls;
     RenderingConfig config;
     PhysicsConfig physicsConfig;
+    SimulationTimingConfig timingConfig;
 
     try
     {
@@ -24,6 +25,9 @@ int main()
         physicsConfig = PhysicsConfigLoader::loadPhysics(
             "src/engine/config/default_physics.toml",
             "settings/physics.toml"
+        );
+        timingConfig = ConfigLoader::loadSimulation(
+            "settings/simulation.toml"
         );
     }
     catch (const std::exception& error)
