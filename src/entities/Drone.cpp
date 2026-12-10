@@ -88,7 +88,7 @@ void Drone::applyHorizontalForce(float force)
 void Drone::update(float dt)
 {
     // Settle small horizontal velocities to zero
-    physics.settleHorizontalVelocity(0.04f);
+    // physics.settleHorizontalVelocity(0.01f);
 
     // Update physical position and velocity
     physics.update(dt);

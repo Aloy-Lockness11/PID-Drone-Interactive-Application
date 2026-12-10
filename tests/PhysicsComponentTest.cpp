@@ -155,3 +155,26 @@ TEST(PhysicsComponentTest, PreservesSignificantVelocity)
 
     EXPECT_FLOAT_EQ(2.0f, physics.getVelocityX());
 }
+
+// Test that the physics component correctly accumulates velocity at high update frequency
+TEST(PhysicsComponentTest, AccumulatesVelocityAtHighUpdateFrequency)
+{
+    PhysicsConfig config;
+    config.linearDamping = 0.0f;
+
+    PhysicsComponent physics(1.0f, config);
+
+    constexpr float dt = 1.0f / 120.0f;
+    constexpr float force = 4.0f;
+
+    // Apply the same force for one second
+    for (int step = 0; step < 120; ++step)
+    {
+        physics.applyForce(force, 0.0f);
+        physics.update(dt);
+    }
+
+    // F = ma, so 4 N / 1 kg = 4 m/s².
+    // After one second, velocity should be 4 m/s.
+    EXPECT_NEAR(physics.getVelocityX(), 4.0f, 0.0001f);
+}

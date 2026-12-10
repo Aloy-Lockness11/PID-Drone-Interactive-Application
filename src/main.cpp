@@ -2,6 +2,7 @@
 #include "engine/config/PhysicsConfigLoader.hpp"
 #include <exception>
 #include <iostream>
+#include <algorithm>
 #include <SFML/Graphics.hpp>
 #include "entities/Drone.hpp"
 
@@ -55,15 +56,33 @@ int main()
     Drone drone(config, physicsConfig);
 
     sf::Clock clock;
-    
+
+    const double fixedDt =
+        1.0 / static_cast<double>(timingConfig.physicsUpdateHz);
+
+    double accumulator = 0.0; // Accumulator that keeps track of the elapsed time for fixed-step physics updates
+
     
     // Window Set Framerate Limit
     window.setFramerateLimit(config.fpsLimit);
 
     while (window.isOpen())
     {
-        //STEP 1: Calculate the time elapsed since last frame
-        const float dt = clock.restart().asSeconds();
+        //STEP 1: Calculate the time 
+
+        // Get the elapsed time since the last frame and clamp it to the maximum frame time
+        
+        const double frameTime = std::min(
+            static_cast<double>(clock.restart().asSeconds()),
+            timingConfig.maxFrameTimeSeconds
+        );
+        
+        // Add the frame time to the accumulator for fixed-step physics updates
+        accumulator += frameTime;
+
+        // Calculate the fixed-step physics updates based on the accumulator
+        const float dt = static_cast<float>(frameTime);
+
 
         while (const auto event = window.pollEvent())
         {
@@ -76,20 +95,6 @@ int main()
 
 
         //STEP 2: Read keyboard input
-
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
-        {
-            drone.applyHorizontalForce(
-                -controls.horizontalForceNewtons
-            );
-        }
-
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
-        {
-            drone.applyHorizontalForce(
-                controls.horizontalForceNewtons
-            );
-        }
         
         
         // Temporary direct vertical controls
@@ -124,8 +129,32 @@ int main()
         }
 
 
-        //STEP 3: Update drone physics
-        drone.update(dt);
+
+        //STEP 3: Update physics using a fixed timestep
+        while (accumulator >= fixedDt)
+        {
+            // Apply horizontal forces for this physics step
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
+            {
+                drone.applyHorizontalForce(
+                    -controls.horizontalForceNewtons
+                );
+            }
+
+            if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
+            {
+                drone.applyHorizontalForce(
+                    controls.horizontalForceNewtons
+                );
+            }
+
+            // Advance physics by a fixed amount of time
+            drone.update(static_cast<float>(fixedDt));
+
+            // Subtract the time we've simulated
+            accumulator -= fixedDt;
+        }
+
 
         //STEP 4: Clear the window before drawing
         window.clear(sf::Color::Black);

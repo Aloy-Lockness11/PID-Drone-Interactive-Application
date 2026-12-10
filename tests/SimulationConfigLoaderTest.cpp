@@ -33,3 +33,50 @@ TEST(SimulationConfigLoaderTest, RejectsZeroPhysicsFrequency)
         std::runtime_error
     );
 }
+
+
+TEST(SimulationConfigLoaderTest, RejectsNegativeMaxFrameTime)
+{
+    auto data = toml::parse(R"(
+        [simulation]
+        physics_update_hz = 120
+        max_frame_time_seconds = -0.25
+    )");
+
+    EXPECT_THROW(
+        ConfigLoader::parseSimulation(data),
+        std::runtime_error
+    );
+}
+
+
+TEST(SimulationConfigLoaderTest, RejectsExcessivePhysicsFrequency)
+{
+    auto data = toml::parse(R"(
+        [simulation]
+        physics_update_hz = 5000
+        max_frame_time_seconds = 0.25
+    )");
+
+    EXPECT_THROW(
+        ConfigLoader::parseSimulation(data),
+        std::runtime_error
+    );
+}
+
+
+
+TEST(SimulationConfigLoaderTest, RejectsMissingPhysicsFrequency)
+{
+    auto data = toml::parse(R"(
+        [simulation]
+        max_frame_time_seconds = 0.25
+    )");
+
+    EXPECT_THROW(
+        ConfigLoader::parseSimulation(data),
+        std::runtime_error
+    );
+}
+
+
