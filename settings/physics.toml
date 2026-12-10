@@ -1,0 +1,7 @@
+
+# Optional overrides for the drone simulator
+# Unspecified values inherit the engine defaults.
+
+[physics]
+linear_damping = 0.5
+

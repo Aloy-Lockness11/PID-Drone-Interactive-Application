@@ -33,6 +33,7 @@ jobs:
             mingw-w64-ucrt-x86_64-ninja
             mingw-w64-ucrt-x86_64-sfml
             mingw-w64-ucrt-x86_64-gtest
+            mingw-w64-ucrt-x86_64-tomlplusplus
 
       - name: Configure CMake
         run: cmake -S . -B build-ci -G Ninja -DCMAKE_BUILD_TYPE=Debug

@@ -1,9 +1,12 @@
 
 #include "Drone.hpp"
+    
 
-
-Drone::Drone(const SimulationConfig& config)
-    : config(config)
+Drone::Drone(
+    const RenderingConfig& renderingConfig,
+    const PhysicsConfig& physicsConfig)
+    : config(renderingConfig),
+      physicsConfig(physicsConfig)
 {
     // Position of the complete drone in the window
     setPosition({
@@ -83,15 +86,20 @@ void Drone::applyHorizontalForce(float force)
 
 void Drone::update(float dt)
 {
-    // Simple linear damping
-    const float drag = 0.3f;
-
+    
     // F_drag = -m * k * v
-    float dragForce =
-        -physics.getMass() * drag * physics.getVelocityX();
+    // k comes from the physics configuration
+    const float dragForce =
+        -physics.getMass() *
+        physicsConfig.linearDamping *
+        physics.getVelocityX();
+
 
     // Add drag to the accumulated forces
     physics.applyForce(dragForce, 0.f);
+
+    // Settle small horizontal velocities to zero
+    physics.settleHorizontalVelocity(0.04f);
 
     // Update physical position and velocity
     physics.update(dt);
