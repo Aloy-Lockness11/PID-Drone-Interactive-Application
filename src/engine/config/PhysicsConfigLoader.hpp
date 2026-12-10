@@ -9,7 +9,7 @@ class PhysicsConfigLoader
 {
 public:
     // Load defaults and optional application overrides
-    static PhysicsConfig load(
+    static PhysicsConfig loadPhysics(
         const std::string& defaultPath,
         const std::string& overridePath = ""
     );

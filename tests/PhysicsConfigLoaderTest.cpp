@@ -12,7 +12,7 @@ TEST(PhysicsConfigLoaderTest, LoadsEngineDefaults)
     const auto path = std::filesystem::path(TEST_PROJECT_ROOT) /
                   "src/engine/config/default_physics.toml";
 
-    PhysicsConfig config = PhysicsConfigLoader::load(path.string());
+    PhysicsConfig config = PhysicsConfigLoader::loadPhysics(path.string());
 
     EXPECT_FLOAT_EQ(config.gravity, 9.81f);
     EXPECT_FLOAT_EQ(config.linearDamping, 0.3f);
@@ -122,7 +122,7 @@ TEST(PhysicsConfigLoaderTest, RejectsMissingOverrideFile)
                                  "nonexistent_override.toml";
 
     EXPECT_THROW(
-        PhysicsConfigLoader::load(missingFilePath.string()),
+        PhysicsConfigLoader::loadPhysics(missingFilePath.string()),
         std::runtime_error
     );
 }
@@ -134,7 +134,7 @@ TEST(PhysicsConfigLoaderTest, RejectsSpecifiedButNonexistentFile)
                                  "nonexistent_override.toml";
 
     EXPECT_THROW(
-        PhysicsConfigLoader::load(missingFilePath.string()),
+        PhysicsConfigLoader::loadPhysics(missingFilePath.string()),
         std::runtime_error
     );
 }

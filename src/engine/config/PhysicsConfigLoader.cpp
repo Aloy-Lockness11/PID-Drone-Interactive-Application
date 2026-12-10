@@ -6,7 +6,7 @@
 #include <stdexcept>
 
 // Load and merge physics configuration from TOML files
-PhysicsConfig PhysicsConfigLoader::load(
+PhysicsConfig PhysicsConfigLoader::loadPhysics(
     const std::string& defaultPath,
     const std::string& overridePath)
 {

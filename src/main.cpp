@@ -1,4 +1,5 @@
 #include "config/ConfigLoader.hpp"
+#include "engine/config/PhysicsConfigLoader.hpp"
 #include <exception>
 #include <iostream>
 #include <SFML/Graphics.hpp>
@@ -9,6 +10,7 @@ int main()
     
     ControlsConfig controls;
     RenderingConfig config;
+    PhysicsConfig physicsConfig;
 
     try
     {
@@ -18,6 +20,10 @@ int main()
 
         config = ConfigLoader::loadRendering(
             "settings/rendering.toml"
+        );
+        physicsConfig = PhysicsConfigLoader::loadPhysics(
+            "src/engine/config/default_physics.toml",
+            "settings/physics.toml"
         );
     }
     catch (const std::exception& error)
@@ -42,7 +48,7 @@ int main()
 
 
     //Drone object setup and rendering configuration initialization
-    Drone drone(config);
+    Drone drone(config, physicsConfig);
 
     sf::Clock clock;
     

@@ -4,6 +4,7 @@
 #include <SFML/Graphics.hpp>
 #include "config/RenderingConfig.hpp"
 #include "engine/physics/PhysicsComponent.hpp"
+#include "engine/config/PhysicsConfig.hpp"
 
 class Drone : public sf::Transformable {
 private:
@@ -11,6 +12,9 @@ private:
     
     // Adds RenderingConfig to the drone for rendering purposes
     RenderingConfig config;
+
+    // Adds PhysicsConfig to the drone for physics calculations
+    PhysicsConfig physicsConfig;
 
     // Adds physics engine capabilities to the drone
     PhysicsComponent physics;
@@ -28,8 +32,11 @@ private:
 
 public:
 
-    //Constructor that initializes the drone with a given RenderingConfig
-    explicit Drone(const RenderingConfig& config);
+    //Constructor that initializes the drone with a given RenderingConfig and PhysicsConfig
+    Drone(
+        const RenderingConfig& renderingConfig,
+        const PhysicsConfig& physicsConfig
+    );
 
     // Set the horizontal acceleration of the drone
     void applyHorizontalForce(float force);
