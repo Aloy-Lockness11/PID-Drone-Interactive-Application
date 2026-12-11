@@ -8,12 +8,14 @@
 ForceTorque2D FlightDynamics::calculateMotorForces(
     float leftThrustNewtons,
     float rightThrustNewtons,
-    float armLengthMetres)
+    float armLengthMetres,
+    float pitchRadians)
 {
     // Reject invalid inputs
     if (!std::isfinite(leftThrustNewtons) ||
         !std::isfinite(rightThrustNewtons) ||
         !std::isfinite(armLengthMetres) ||
+        !std::isfinite(pitchRadians) ||
         leftThrustNewtons < 0.0f ||
         rightThrustNewtons < 0.0f ||
         armLengthMetres <= 0.0f)
@@ -34,23 +36,48 @@ ForceTorque2D FlightDynamics::calculateMotorForces(
          static_cast<double>(leftThrustNewtons)) *
         static_cast<double>(armLengthMetres);
 
+
+    const double forceX =
+        -totalThrust * std::sin(
+            static_cast<double>(pitchRadians)
+        );
+
+    const double forceY =
+        totalThrust * std::cos(
+            static_cast<double>(pitchRadians)
+        );
+
+    
+    
+    const double maxFloat =
+        std::numeric_limits<float>::max();
+
     // Check that results fit into our float-based engine
-    if (totalThrust > std::numeric_limits<float>::max() ||
+    if (!std::isfinite(forceX) ||
+        !std::isfinite(forceY) ||
         !std::isfinite(pitchTorque) ||
-        std::abs(pitchTorque) >
-            std::numeric_limits<float>::max())
+        std::abs(forceX) > maxFloat ||
+        std::abs(forceY) > maxFloat ||
+        std::abs(pitchTorque) > maxFloat)
     {
         throw std::invalid_argument(
             "Calculated force or torque exceeds float range"
         );
     }
 
+
     ForceTorque2D result;
 
-    // Assumes the drone is level (pitch = 0)
-    result.forceXNewtons = 0.0f;
-    result.forceYNewtons = static_cast<float>(totalThrust);
-    result.torqueNewtonMetres = static_cast<float>(pitchTorque);
+    // Populate the result structure with the calculated forces and torque
+    result.forceXNewtons =
+        static_cast<float>(forceX);
+
+    result.forceYNewtons =
+        static_cast<float>(forceY);
+
+    result.torqueNewtonMetres =
+        static_cast<float>(pitchTorque);
 
     return result;
+
 }

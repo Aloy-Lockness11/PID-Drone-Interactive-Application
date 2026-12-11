@@ -6,9 +6,12 @@
 class FlightDynamics
 {
 public:
+    
     static ForceTorque2D calculateMotorForces(
         float leftThrustNewtons,
         float rightThrustNewtons,
-        float armLengthMetres
+        float armLengthMetres,
+        float pitchRadians = 0.0f
     );
+
 };
