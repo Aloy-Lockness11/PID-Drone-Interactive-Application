@@ -236,3 +236,31 @@ TEST(PhysicsComponentTest, AppliedTorqueProducesAngularMotion)
         1e-5f
     );
 }
+
+// Torque should be cleared after each update
+TEST(PhysicsComponentTest, TorqueIsClearedAfterEachUpdate)
+{
+    PhysicsConfig config;
+    config.linearDamping = 0.0f;
+
+    PhysicsComponent physics(1.0f, config, 1.0f);
+
+    physics.applyTorque(2.0f);
+    physics.update(1.0f);
+
+    EXPECT_FLOAT_EQ(physics.getAngleRadians(), 1.0f);
+    EXPECT_FLOAT_EQ(
+        physics.getAngularVelocityRadiansPerSecond(),
+        2.0f
+    );
+
+    // No new torque is applied
+    physics.update(1.0f);
+
+    // Velocity stays constant, so angle keeps increasing
+    EXPECT_FLOAT_EQ(physics.getAngleRadians(), 3.0f);
+    EXPECT_FLOAT_EQ(
+        physics.getAngularVelocityRadiansPerSecond(),
+        2.0f
+    );
+}
