@@ -7,6 +7,7 @@
 #include "engine/physics/PhysicsComponent.hpp"
 #include "engine/config/PhysicsConfig.hpp"
 #include "engine/physics/PhysicsStateSnapshot.hpp"
+#include "engine/dynamics/FlightDynamics.hpp"
 
 #include "entities/config/DroneConfig.hpp"
 
@@ -18,7 +19,12 @@ private:
     RenderingConfig config;
     // Adds physics engine capabilities to the drone
     PhysicsComponent physics;
+    // Adds drone-specific configuration to the drone
+    DroneConfig droneConfig;
 
+    // Current thrust produced by each motor (N)
+    float leftMotorThrustNewtons = 0.0f;
+    float rightMotorThrustNewtons = 0.0f;
 
     // Physics state before the latest update
     PhysicsStateSnapshot previousPhysicsState;
@@ -51,10 +57,20 @@ public:
 
     // Apply a horizontal force in newtons
     void applyHorizontalForce(float force);
+    
+    // Sets the thrust for each motor (N)
+    void setMotorThrust(
+        float leftThrustNewtons,
+        float rightThrustNewtons
+    );
+    
+    // Updates the physics simulation by a time step
     void update(float dt);
 
     // Updates the visual position without modifying physics
     void updateRenderPosition(double alpha);
 
     void draw(sf::RenderWindow& window);
+
+    
 };

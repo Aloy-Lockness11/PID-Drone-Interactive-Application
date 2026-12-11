@@ -1,6 +1,7 @@
 
 #include "Drone.hpp"
-
+#include <cmath>
+#include <stdexcept>
 #include "simulation/PhysicsStateInterpolator.hpp"
 
 
@@ -9,7 +10,12 @@ Drone::Drone(
     const PhysicsConfig& physicsConfig,
     const DroneConfig& droneConfig)
     : config(renderingConfig),
-      physics(droneConfig.massKg, physicsConfig)
+      droneConfig(droneConfig),
+      physics(
+          droneConfig.massKg,
+          physicsConfig,
+          droneConfig.pitchMomentOfInertia
+      )
 {
     
 
@@ -99,6 +105,17 @@ void Drone::update(float dt)
     // Save the state before advancing physics
     previousPhysicsState = currentPhysicsState;
 
+    // Calculate forces and torque from the motors
+    const ForceTorque2D motorForces =
+        FlightDynamics::calculateMotorForces(
+            leftMotorThrustNewtons,
+            rightMotorThrustNewtons,
+            droneConfig.motorArmLengthMetres
+        );
+
+    // Apply the motor-generated forces and torque
+    physics.applyForceTorque(motorForces);
+    
     // Advance the actual physics simulation
     physics.update(dt);
 
@@ -132,5 +149,27 @@ void Drone::updateRenderPosition(double alpha)
         -interpolated.angleRadians * radiansToDegrees;
 
     setRotation(sf::degrees(screenAngleDegrees));
+}
+
+
+
+void Drone::setMotorThrust(
+    float leftThrustNewtons,
+    float rightThrustNewtons)
+{
+    if (!std::isfinite(leftThrustNewtons) ||
+        !std::isfinite(rightThrustNewtons) ||
+        leftThrustNewtons < 0.0f ||
+        rightThrustNewtons < 0.0f ||
+        leftThrustNewtons > droneConfig.maxMotorThrustNewtons ||
+        rightThrustNewtons > droneConfig.maxMotorThrustNewtons)
+    {
+        throw std::invalid_argument(
+            "Motor thrust must be finite and within motor limits"
+        );
+    }
+
+    leftMotorThrustNewtons = leftThrustNewtons;
+    rightMotorThrustNewtons = rightThrustNewtons;
 }
 

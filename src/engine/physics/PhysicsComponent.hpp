@@ -3,6 +3,8 @@
 
 #include "engine/config/PhysicsConfig.hpp"
 #include "engine/physics/PhysicsStateSnapshot.hpp"
+#include "engine/physics/ForceTorque2D.hpp"
+
 
 class PhysicsComponent {
 private:
@@ -57,6 +59,7 @@ public:
 
     void applyForce(float fx, float fy);
     void applyTorque(float torqueNewtonMetres);
+    void applyForceTorque(const ForceTorque2D& result);
 
     float getAngleRadians() const;
     float getAngularVelocityRadiansPerSecond() const;

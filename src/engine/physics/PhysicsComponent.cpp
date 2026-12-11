@@ -164,5 +164,27 @@ float PhysicsComponent::getAngularVelocityRadiansPerSecond() const
     return angularVelocityRadiansPerSecond;
 }
 
+// Apply a combined force and torque to the physics component
+// This function ensures that both linear and rotational effects are applied consistently
+void PhysicsComponent::applyForceTorque(
+    const ForceTorque2D& result)
+{
+    if (!std::isfinite(result.forceXNewtons) ||
+        !std::isfinite(result.forceYNewtons) ||
+        !std::isfinite(result.torqueNewtonMetres))
+    {
+        throw std::invalid_argument(
+            "ForceTorque2D values must be finite"
+        );
+    }
+
+    applyForce(
+        result.forceXNewtons,
+        result.forceYNewtons
+    );
+
+    applyTorque(result.torqueNewtonMetres);
+}
+
 
 

@@ -300,3 +300,39 @@ TEST(PhysicsComponentTest, SnapshotCapturesAngularState)
     );
 }
 
+
+// ApplyForceTorque should correctly apply both force and torque
+
+TEST(PhysicsComponentTest, AppliesCombinedForceAndTorque)
+{
+    PhysicsConfig config;
+    config.linearDamping = 0.0f;
+
+    // Mass = 2 kg, inertia = 0.5 kg*m²
+    PhysicsComponent physics(2.0f, config, 0.5f);
+
+    ForceTorque2D result;
+    result.forceXNewtons = 4.0f;
+    result.forceYNewtons = 6.0f;
+    result.torqueNewtonMetres = 2.0f;
+
+    physics.applyForceTorque(result);
+    physics.update(1.0f);
+
+    // Linear acceleration:
+    // ax = 4 / 2 = 2 m/s²
+    // ay = 6 / 2 = 3 m/s²
+    EXPECT_NEAR(physics.getPositionX(), 1.0f, 1e-5f);
+    EXPECT_NEAR(physics.getPositionY(), 1.5f, 1e-5f);
+
+    // Angular acceleration:
+    // alpha = 2 / 0.5 = 4 rad/s²
+    EXPECT_NEAR(physics.getAngleRadians(), 2.0f, 1e-5f);
+
+    EXPECT_NEAR(
+        physics.getAngularVelocityRadiansPerSecond(),
+        4.0f,
+        1e-5f
+    );
+}
+
