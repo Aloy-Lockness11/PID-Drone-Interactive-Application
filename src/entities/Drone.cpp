@@ -3,11 +3,13 @@
 
 #include "simulation/PhysicsStateInterpolator.hpp"
 
+
 Drone::Drone(
     const RenderingConfig& renderingConfig,
-    const PhysicsConfig& physicsConfig)
+    const PhysicsConfig& physicsConfig,
+    const DroneConfig& droneConfig)
     : config(renderingConfig),
-      physics(1.0f, physicsConfig)
+      physics(droneConfig.massKg, physicsConfig)
 {
     
 

@@ -8,6 +8,8 @@
 #include "engine/config/PhysicsConfig.hpp"
 #include "engine/physics/PhysicsStateSnapshot.hpp"
 
+#include "entities/config/DroneConfig.hpp"
+
 class Drone : public sf::Transformable {
 private:
 
@@ -38,11 +40,14 @@ private:
 
 public:
 
-    //Constructor that initializes the drone with a given RenderingConfig and PhysicsConfig
+    //Constructor that initializes the drone with a given RenderingConfig, PhysicsConfig, and DroneConfig
+    
     Drone(
         const RenderingConfig& renderingConfig,
-        const PhysicsConfig& physicsConfig
+        const PhysicsConfig& physicsConfig,
+        const DroneConfig& droneConfig
     );
+
 
     // Apply a horizontal force in newtons
     void applyHorizontalForce(float force);

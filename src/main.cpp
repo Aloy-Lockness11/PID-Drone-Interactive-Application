@@ -16,6 +16,7 @@ int main()
     RenderingConfig config;
     PhysicsConfig physicsConfig;
     SimulationTimingConfig timingConfig;
+    DroneConfig droneConfig;
 
     try
     {
@@ -33,6 +34,10 @@ int main()
         timingConfig = ConfigLoader::loadSimulation(
             "settings/simulation.toml"
         );
+        droneConfig =ConfigLoader::loadDrone(
+            "settings/drone.toml"
+        );
+
     }
     catch (const std::exception& error)
     {
@@ -56,7 +61,7 @@ int main()
 
 
     //Drone object setup and rendering configuration initialization
-    Drone drone(config, physicsConfig);
+    Drone drone(config, physicsConfig, droneConfig);
 
     sf::Clock clock;
 

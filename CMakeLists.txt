@@ -16,6 +16,7 @@ find_package(tomlplusplus CONFIG REQUIRED)
 add_library(physics_engine STATIC
     src/engine/physics/PhysicsComponent.cpp
     src/engine/config/PhysicsConfigLoader.cpp
+    src/engine/dynamics/FlightDynamics.cpp
 )
 
 target_include_directories(physics_engine PUBLIC
@@ -64,6 +65,8 @@ add_executable(physics_tests
     tests/FixedTimestepTest.cpp
     tests/PhysicsStateInterpolatorTest.cpp
     tests/DroneConfigLoaderTest.cpp
+    tests/FlightDynamicsTests.cpp
+    
 
     src/config/ConfigLoader.cpp
 )
