@@ -16,9 +16,13 @@ TEST(PhysicsComponentTest, StartsAtRest)
 
 
 // Test that applying a force changes the velocity
+
 TEST(PhysicsComponentTest, ForceChangesVelocity)
 {
-    PhysicsComponent physics;
+    PhysicsConfig config;
+    config.gravity = 0.0f;
+
+    PhysicsComponent physics(1.0f, config);
 
     // Apply a horizontal force of 10 newtons
     physics.applyForce(10.0f, 0.0f);
@@ -29,15 +33,19 @@ TEST(PhysicsComponentTest, ForceChangesVelocity)
     // Expected horizontal velocity: 10 m/s
     EXPECT_FLOAT_EQ(10.0f, physics.getVelocityX());
 
-    // No vertical force was applied
+    // No vertical force or gravity
     EXPECT_FLOAT_EQ(0.0f, physics.getVelocityY());
 }
+
 
 
 // Test that applying a force changes the position using constant acceleration formula 
 TEST(PhysicsComponentTest, ForceChangesPosition)
 {
-    PhysicsComponent physics;
+    PhysicsConfig config;
+    config.gravity = 0.0f;
+
+    PhysicsComponent physics(1.0f, config);
 
     // Apply 10 newtons to our default 1 kg object
     physics.applyForce(10.0f, 0.0f);
@@ -121,14 +129,6 @@ TEST(PhysicsComponentTest, AppliesConfiguredDamping)
     EXPECT_GT(finalVelocity, 0.0f);
     EXPECT_LT(finalVelocity, initialVelocity);
 }
-
-
-// NON PHYSICS LAWS
-//----------------------------------------------------------------------------
-//These tests focus on behavior that is not strictly governed by physics laws 
-// Which helps ensure the component behaves within the confines of the software and system
-
-// Test that horizontal velocity settles correctly when below a threshold
 
 TEST(PhysicsComponentTest, SettlesSmallHorizontalVelocity)
 {
@@ -307,7 +307,8 @@ TEST(PhysicsComponentTest, AppliesCombinedForceAndTorque)
 {
     PhysicsConfig config;
     config.linearDamping = 0.0f;
-
+    config.gravity = 0.0f;
+    
     // Mass = 2 kg, inertia = 0.5 kg*m²
     PhysicsComponent physics(2.0f, config, 0.5f);
 
@@ -336,3 +337,51 @@ TEST(PhysicsComponentTest, AppliesCombinedForceAndTorque)
     );
 }
 
+//Test object in free fall under gravity
+
+
+TEST(PhysicsComponentTest, GravityAcceleratesObjectDownward)
+{
+    PhysicsConfig config;
+    config.gravity = 9.81f;
+    config.linearDamping = 0.0f;
+
+    PhysicsComponent physics(2.0f, config);
+
+    // Start at rest and simulate one second
+    physics.update(1.0f);
+
+    // Velocity = -g * t
+    EXPECT_NEAR(
+        physics.getVelocityY(),
+        -9.81f,
+        1e-5f
+    );
+
+    // Position = 0.5 * (-g) * t²
+    EXPECT_NEAR(
+        physics.getPositionY(),
+        -4.905f,
+        1e-5f
+    );
+}
+
+// Test whether upward force counteracts gravity (floating object)
+
+
+TEST(PhysicsComponentTest, UpwardForceCanBalanceGravity)
+{
+    PhysicsConfig config;
+    config.gravity = 9.81f;
+    config.linearDamping = 0.0f;
+
+    PhysicsComponent physics(1.0f, config);
+
+    // Apply an upward force equal to the object's weight
+    physics.applyForce(0.0f, 9.81f);
+
+    physics.update(1.0f);
+
+    EXPECT_NEAR(physics.getPositionY(), 0.0f, 1e-5f);
+    EXPECT_NEAR(physics.getVelocityY(), 0.0f, 1e-5f);
+}

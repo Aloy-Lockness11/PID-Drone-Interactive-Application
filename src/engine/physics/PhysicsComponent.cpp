@@ -37,6 +37,9 @@ void PhysicsComponent::update(float dt)
 
     forceX += dampingForceX;
 
+    // Apply gravitational force (negative Y direction)
+    forceY -= mass * config.gravity;
+
     // Calculate acceleration using Newton's second law
     float accelerationX = forceX / mass;
     float accelerationY = forceY / mass;
@@ -74,6 +77,51 @@ void PhysicsComponent::update(float dt)
     forceY = 0.0f;
 
 
+}
+
+void PhysicsComponent::applyTorque(float torque)
+{
+    if (!std::isfinite(torque))
+    {
+        throw std::invalid_argument(
+            "Applied torque must be finite"
+        );
+    }
+
+    torqueNewtonMetres += torque;
+}
+
+
+float PhysicsComponent::getAngleRadians() const
+{
+    return angleRadians;
+}
+
+float PhysicsComponent::getAngularVelocityRadiansPerSecond() const
+{
+    return angularVelocityRadiansPerSecond;
+}
+
+// Apply a combined force and torque to the physics component
+// This function ensures that both linear and rotational effects are applied consistently
+void PhysicsComponent::applyForceTorque(
+    const ForceTorque2D& result)
+{
+    if (!std::isfinite(result.forceXNewtons) ||
+        !std::isfinite(result.forceYNewtons) ||
+        !std::isfinite(result.torqueNewtonMetres))
+    {
+        throw std::invalid_argument(
+            "ForceTorque2D values must be finite"
+        );
+    }
+
+    applyForce(
+        result.forceXNewtons,
+        result.forceYNewtons
+    );
+
+    applyTorque(result.torqueNewtonMetres);
 }
 
 
@@ -141,50 +189,6 @@ float PhysicsComponent::getMass() const
     return mass;
 }
 
-void PhysicsComponent::applyTorque(float torque)
-{
-    if (!std::isfinite(torque))
-    {
-        throw std::invalid_argument(
-            "Applied torque must be finite"
-        );
-    }
-
-    torqueNewtonMetres += torque;
-}
-
-
-float PhysicsComponent::getAngleRadians() const
-{
-    return angleRadians;
-}
-
-float PhysicsComponent::getAngularVelocityRadiansPerSecond() const
-{
-    return angularVelocityRadiansPerSecond;
-}
-
-// Apply a combined force and torque to the physics component
-// This function ensures that both linear and rotational effects are applied consistently
-void PhysicsComponent::applyForceTorque(
-    const ForceTorque2D& result)
-{
-    if (!std::isfinite(result.forceXNewtons) ||
-        !std::isfinite(result.forceYNewtons) ||
-        !std::isfinite(result.torqueNewtonMetres))
-    {
-        throw std::invalid_argument(
-            "ForceTorque2D values must be finite"
-        );
-    }
-
-    applyForce(
-        result.forceXNewtons,
-        result.forceYNewtons
-    );
-
-    applyTorque(result.torqueNewtonMetres);
-}
 
 
 
