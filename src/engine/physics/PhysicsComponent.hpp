@@ -12,6 +12,15 @@ private:
     // Physical properties
     float mass = 1.0f;
 
+    // Resistance to rotational acceleration (kg * m^2)
+    float momentOfInertia = 1.0f;
+
+    // Rotational state
+    float angleRadians = 0.0f;
+    float angularVelocityRadiansPerSecond = 0.0f;
+    float torqueNewtonMetres = 0.0f;
+
+
     // Position in metres
     float positionX = 0.0f;
     float positionY = 0.0f;
@@ -27,10 +36,11 @@ private:
 public:
     explicit PhysicsComponent(
         float mass = 1.0f,
-        const PhysicsConfig& config = PhysicsConfig{}
+        const PhysicsConfig& config = PhysicsConfig{},
+        float momentOfInertia = 1.0f
     );
 
-    void applyForce(float fx, float fy);
+    
     void update(float dt);
 
     float getPositionX() const;
@@ -44,4 +54,11 @@ public:
     float getMass() const;
 
     void settleHorizontalVelocity(float threshold);
+
+    void applyForce(float fx, float fy);
+    void applyTorque(float torqueNewtonMetres);
+
+    float getAngleRadians() const;
+    float getAngularVelocityRadiansPerSecond() const;
+
 };

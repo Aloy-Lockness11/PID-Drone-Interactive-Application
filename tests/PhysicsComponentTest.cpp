@@ -209,3 +209,30 @@ TEST(PhysicsComponentTest, SnapshotPreservesCapturedState)
 }
 
 
+// ROTATIONAL MOTION
+
+TEST(PhysicsComponentTest, AppliedTorqueProducesAngularMotion)
+{
+    PhysicsConfig config;
+    config.linearDamping = 0.0f;
+
+    // Mass = 1 kg, moment of inertia = 0.02 kg*m²
+    PhysicsComponent physics(1.0f, config, 0.02f);
+
+    // Apply 0.4 N*m for one second
+    physics.applyTorque(0.4f);
+    physics.update(1.0f);
+
+    // Angular acceleration = 0.4 / 0.02 = 20 rad/s²
+    // Starting from rest:
+    // angle = 0.5 * 20 * 1² = 10 radians
+    // angular velocity = 20 * 1 = 20 rad/s
+
+    EXPECT_NEAR(physics.getAngleRadians(), 10.0f, 1e-5f);
+
+    EXPECT_NEAR(
+        physics.getAngularVelocityRadiansPerSecond(),
+        20.0f,
+        1e-5f
+    );
+}

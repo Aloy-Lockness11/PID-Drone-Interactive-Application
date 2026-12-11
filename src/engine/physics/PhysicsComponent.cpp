@@ -1,12 +1,22 @@
 #include "PhysicsComponent.hpp"
 #include <cmath>
+#include <stdexcept>
 
 PhysicsComponent::PhysicsComponent(
     float mass,
-    const PhysicsConfig& config)
+    const PhysicsConfig& config,
+    float momentOfInertia)
     : config(config),
-      mass(mass)
+      mass(mass),
+      momentOfInertia(momentOfInertia)
 {
+    if (!std::isfinite(momentOfInertia) ||
+        momentOfInertia <= 0.0f)
+    {
+        throw std::invalid_argument(
+            "Moment of inertia must be positive and finite"
+        );
+    }
 }
 
 void PhysicsComponent::applyForce(float fx, float fy)
@@ -41,9 +51,28 @@ void PhysicsComponent::update(float dt)
     velocityX += accelerationX * dt;
     velocityY += accelerationY * dt;
 
+
+    // Calculate angular acceleration from accumulated torque
+    const float angularAcceleration =
+        torqueNewtonMetres / momentOfInertia;
+
+    // Integrate angular position using current angular velocity
+    angleRadians +=
+        angularVelocityRadiansPerSecond * dt +
+        0.5f * angularAcceleration * dt * dt;
+
+    // Integrate angular velocity
+    angularVelocityRadiansPerSecond +=
+        angularAcceleration * dt;
+
+    // Reset accumulated torque
+    torqueNewtonMetres = 0.0f;
+    
     // Reset accumulated forces
     forceX = 0.0f;
     forceY = 0.0f;
+
+
 }
 
 
@@ -106,5 +135,29 @@ float PhysicsComponent::getMass() const
 {
     return mass;
 }
+
+void PhysicsComponent::applyTorque(float torque)
+{
+    if (!std::isfinite(torque))
+    {
+        throw std::invalid_argument(
+            "Applied torque must be finite"
+        );
+    }
+
+    torqueNewtonMetres += torque;
+}
+
+
+float PhysicsComponent::getAngleRadians() const
+{
+    return angleRadians;
+}
+
+float PhysicsComponent::getAngularVelocityRadiansPerSecond() const
+{
+    return angularVelocityRadiansPerSecond;
+}
+
 
 
