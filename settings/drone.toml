@@ -1,0 +1,10 @@
+
+# Physical properties of the drone
+
+[body]
+mass_kg = 1.0
+pitch_moment_of_inertia = 0.02
+
+[motors]
+arm_length_metres = 0.22
+max_thrust_newtons = 10.0

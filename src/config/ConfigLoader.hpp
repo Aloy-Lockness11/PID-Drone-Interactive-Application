@@ -7,6 +7,7 @@
 #include "config/SimulationTimingConfig.hpp"
 #include "config/ControlsConfig.hpp"
 #include "config/RenderingConfig.hpp"
+#include "entities/config/DroneConfig.hpp"
 
 class ConfigLoader
 {
@@ -46,5 +47,14 @@ public:
         const toml::table& data
     );
 
+    // DRONE CONFIG
+    // Load and parse the drone configuration from a TOML file.
+    static DroneConfig loadDrone(
+        const std::string& filePath
+    );
 
+    // Parse and validate the drone configuration from the TOML data.
+    static DroneConfig parseDrone(
+        const toml::table& data
+    );
 };

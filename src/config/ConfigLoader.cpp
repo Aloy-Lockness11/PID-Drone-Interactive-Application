@@ -1,6 +1,7 @@
 
 #include "config/ConfigLoader.hpp"
 
+
 #include <toml++/toml.hpp>
 #include <limits>
 #include <stdexcept>
@@ -194,6 +195,86 @@ RenderingConfig ConfigLoader::parseRendering(
         static_cast<float>(*pixelsPerMetre),
         static_cast<float>(*originX),
         static_cast<float>(*originY)
+    };
+
+ 
+    
+   
+}
+
+//DRONE CONFIG
+
+DroneConfig ConfigLoader::loadDrone(
+    const std::string& filePath)
+{
+    // Read the drone configuration file
+    auto data = toml::parse_file(filePath);
+
+    // Extract and validate its values
+    return parseDrone(data);
+}
+
+DroneConfig ConfigLoader::parseDrone(
+    const toml::table& data)
+{
+    // Read physical properties
+    auto mass =
+        data["body"]["mass_kg"].value<double>();
+
+    auto inertia =
+        data["body"]["pitch_moment_of_inertia"].value<double>();
+
+    auto armLength =
+        data["motors"]["arm_length_metres"].value<double>();
+
+    auto maxThrust =
+        data["motors"]["max_thrust_newtons"].value<double>();
+
+    // Validate drone mass
+    if (!mass || !std::isfinite(*mass) ||
+        *mass <= 0.0 ||
+        *mass > std::numeric_limits<float>::max())
+    {
+        throw std::runtime_error(
+            "Invalid drone mass_kg"
+        );
+    }
+
+    // Validate pitch moment of inertia
+    if (!inertia || !std::isfinite(*inertia) ||
+        *inertia <= 0.0 ||
+        *inertia > std::numeric_limits<float>::max())
+    {
+        throw std::runtime_error(
+            "Invalid pitch_moment_of_inertia"
+        );
+    }
+
+    // Validate motor arm length
+    if (!armLength || !std::isfinite(*armLength) ||
+        *armLength <= 0.0 ||
+        *armLength > std::numeric_limits<float>::max())
+    {
+        throw std::runtime_error(
+            "Invalid arm_length_metres"
+        );
+    }
+
+    // Validate maximum motor thrust
+    if (!maxThrust || !std::isfinite(*maxThrust) ||
+        *maxThrust <= 0.0 ||
+        *maxThrust > std::numeric_limits<float>::max())
+    {
+        throw std::runtime_error(
+            "Invalid max_thrust_newtons"
+        );
+    }
+
+    return DroneConfig{
+        static_cast<float>(*mass),
+        static_cast<float>(*armLength),
+        static_cast<float>(*maxThrust),
+        static_cast<float>(*inertia)
     };
 }
 

@@ -63,7 +63,7 @@ add_executable(physics_tests
     tests/SimulationConfigLoaderTest.cpp
     tests/FixedTimestepTest.cpp
     tests/PhysicsStateInterpolatorTest.cpp
-
+    tests/DroneConfigLoaderTest.cpp
 
     src/config/ConfigLoader.cpp
 )
