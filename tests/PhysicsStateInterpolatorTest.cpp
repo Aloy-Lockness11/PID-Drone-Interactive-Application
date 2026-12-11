@@ -128,3 +128,30 @@ TEST(PhysicsStateInterpolatorTest, RejectsNonFiniteAlpha)
         std::invalid_argument
     );
 }
+
+// Tests that the interpolator correctly interpolates angular state
+TEST(PhysicsStateInterpolatorTest, InterpolatesAngularState)
+{
+    PhysicsStateSnapshot previous{};
+    previous.angleRadians = 0.0f;
+    previous.angularVelocityRadiansPerSecond = 2.0f;
+
+    PhysicsStateSnapshot current{};
+    current.angleRadians = 1.0f;
+    current.angularVelocityRadiansPerSecond = 6.0f;
+
+    const auto result =
+        PhysicsStateInterpolator::interpolate(
+            previous,
+            current,
+            0.5
+        );
+
+    EXPECT_FLOAT_EQ(result.angleRadians, 0.5f);
+
+    EXPECT_FLOAT_EQ(
+        result.angularVelocityRadiansPerSecond,
+        4.0f
+    );
+}
+

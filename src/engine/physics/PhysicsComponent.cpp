@@ -1,4 +1,5 @@
 #include "PhysicsComponent.hpp"
+
 #include <cmath>
 #include <stdexcept>
 
@@ -67,7 +68,7 @@ void PhysicsComponent::update(float dt)
 
     // Reset accumulated torque
     torqueNewtonMetres = 0.0f;
-    
+
     // Reset accumulated forces
     forceX = 0.0f;
     forceY = 0.0f;
@@ -122,12 +123,16 @@ float PhysicsComponent::getVelocityY() const
 
 PhysicsStateSnapshot PhysicsComponent::getSnapshot() const
 {
+    
     return PhysicsStateSnapshot{
         positionX,
         positionY,
         velocityX,
-        velocityY
+        velocityY,
+        angleRadians,
+        angularVelocityRadiansPerSecond
     };
+
 }
 
 

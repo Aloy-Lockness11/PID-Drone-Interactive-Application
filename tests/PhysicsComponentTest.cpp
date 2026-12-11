@@ -264,3 +264,39 @@ TEST(PhysicsComponentTest, TorqueIsClearedAfterEachUpdate)
         2.0f
     );
 }
+
+//Test snapshot captures angular state as well
+
+TEST(PhysicsComponentTest, SnapshotCapturesAngularState)
+{
+    PhysicsConfig config;
+    config.linearDamping = 0.0f;
+
+    PhysicsComponent physics(1.0f, config, 0.02f);
+
+    physics.applyTorque(0.4f);
+    physics.update(1.0f);
+
+    const auto snapshot = physics.getSnapshot();
+
+    EXPECT_NEAR(snapshot.angleRadians, 10.0f, 1e-5f);
+
+    EXPECT_NEAR(
+        snapshot.angularVelocityRadiansPerSecond,
+        20.0f,
+        1e-5f
+    );
+
+    // Advance physics without applying additional torque
+    physics.update(1.0f);
+
+    // The previously captured snapshot must remain unchanged
+    EXPECT_NEAR(snapshot.angleRadians, 10.0f, 1e-5f);
+
+    EXPECT_NEAR(
+        physics.getAngleRadians(),
+        30.0f,
+        1e-5f
+    );
+}
+

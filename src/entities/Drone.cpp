@@ -107,9 +107,9 @@ void Drone::update(float dt)
 }
 
 
+
 void Drone::updateRenderPosition(double alpha)
 {
-    // Interpolate between the two physics snapshots
     const PhysicsStateSnapshot interpolated =
         PhysicsStateInterpolator::interpolate(
             previousPhysicsState,
@@ -117,10 +117,20 @@ void Drone::updateRenderPosition(double alpha)
             alpha
         );
 
-    // Convert physical X position (metres) to screen pixels
+    // Convert physical X position to screen pixels
     const float screenX =
         config.toScreenX(interpolated.positionX);
 
-    // Preserve temporary direct vertical movement
+    // Keep temporary visual Y movement unchanged
     setPosition({screenX, getPosition().y});
+
+    // Convert counterclockwise radians to SFML degrees
+    constexpr float radiansToDegrees =
+        180.0f / 3.14159265358979323846f;
+
+    const float screenAngleDegrees =
+        -interpolated.angleRadians * radiansToDegrees;
+
+    setRotation(sf::degrees(screenAngleDegrees));
 }
+

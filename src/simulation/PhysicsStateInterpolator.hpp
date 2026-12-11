@@ -41,6 +41,17 @@ public:
             previous.velocityY +
             (current.velocityY - previous.velocityY) * t;
 
+        
+        result.angleRadians =
+            previous.angleRadians +
+            (current.angleRadians - previous.angleRadians) * t;
+
+        result.angularVelocityRadiansPerSecond =
+            previous.angularVelocityRadiansPerSecond +
+            (current.angularVelocityRadiansPerSecond -
+            previous.angularVelocityRadiansPerSecond) * t;
+            
+
         return result;
     }
 };
