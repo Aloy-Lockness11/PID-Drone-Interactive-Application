@@ -110,12 +110,13 @@ void Drone::update(float dt)
         FlightDynamics::calculateMotorForces(
             leftMotorThrustNewtons,
             rightMotorThrustNewtons,
-            droneConfig.motorArmLengthMetres
+            droneConfig.motorArmLengthMetres,
+            physics.getAngleRadians()
         );
 
     // Apply the motor-generated forces and torque
     physics.applyForceTorque(motorForces);
-    
+
     // Advance the actual physics simulation
     physics.update(dt);
 
