@@ -62,6 +62,8 @@ add_executable(physics_tests
     tests/PhysicsConfigLoaderTest.cpp
     tests/SimulationConfigLoaderTest.cpp
     tests/FixedTimestepTest.cpp
+    tests/PhysicsStateInterpolatorTest.cpp
+
 
     src/config/ConfigLoader.cpp
 )

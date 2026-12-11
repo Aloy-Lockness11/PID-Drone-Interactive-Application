@@ -2,9 +2,11 @@
 #pragma once
 
 #include <SFML/Graphics.hpp>
+
 #include "config/RenderingConfig.hpp"
 #include "engine/physics/PhysicsComponent.hpp"
 #include "engine/config/PhysicsConfig.hpp"
+#include "engine/physics/PhysicsStateSnapshot.hpp"
 
 class Drone : public sf::Transformable {
 private:
@@ -14,6 +16,14 @@ private:
     RenderingConfig config;
     // Adds physics engine capabilities to the drone
     PhysicsComponent physics;
+
+
+    // Physics state before the latest update
+    PhysicsStateSnapshot previousPhysicsState;
+
+    // Physics state after the latest update
+    PhysicsStateSnapshot currentPhysicsState;
+
 
     sf::RectangleShape body;
 
@@ -38,6 +48,8 @@ public:
     void applyHorizontalForce(float force);
     void update(float dt);
 
+    // Updates the visual position without modifying physics
+    void updateRenderPosition(double alpha);
 
     void draw(sf::RenderWindow& window);
 };

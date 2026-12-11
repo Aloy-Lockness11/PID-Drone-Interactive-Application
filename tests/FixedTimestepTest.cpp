@@ -209,3 +209,28 @@ TEST(FixedTimestepTest, PhysicsResultsIndependentOfRenderFPS)
         0.0001f
     );
 }
+
+// Test that the interpolation alpha is calculated correctly
+TEST(FixedTimestepTest, CalculatesInterpolationAlpha)
+{
+    SimulationTimingConfig config{120, 0.25};
+    FixedTimestep scheduler(config);
+
+    const double fixedDt = scheduler.getFixedDt();
+
+    // Add enough time for one and a half physics steps
+    scheduler.addFrameTime(1.5 * fixedDt);
+
+    // One complete physics step is available
+    EXPECT_TRUE(scheduler.hasPendingStep());
+    scheduler.consumeStep();
+
+    // Half a physics step remains
+    EXPECT_FALSE(scheduler.hasPendingStep());
+
+    EXPECT_NEAR(
+        scheduler.getInterpolationAlpha(),
+        0.5,
+        1e-9
+    );
+}

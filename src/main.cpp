@@ -135,6 +135,7 @@ int main()
         //STEP 3: Update physics using a fixed timestep
         
 
+        // STEP 3: Run fixed physics updates
         while (scheduler.hasPendingStep())
         {
             if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
@@ -151,21 +152,24 @@ int main()
                 );
             }
 
-            // Advance physics by one fixed timestep
+            // Update the drone's render position based on interpolation
             drone.update(static_cast<float>(scheduler.getFixedDt()));
 
-            // Mark the physics step as completed
+            // Consume the completed physics step
             scheduler.consumeStep();
         }
 
+        //STEP 4: Update the visual position using interpolation
+        drone.updateRenderPosition(
+            scheduler.getInterpolationAlpha()
+        );
 
-        //STEP 4: Clear the window before drawing
+        //STEP 5: Clear the window before drawing
         window.clear(sf::Color::Black);
 
 
-        //STEP 5: Draw the drone
+        //STEP 6: Draw the drone
         drone.draw(window);
-
         window.display();
     }
 

@@ -91,7 +91,20 @@ float PhysicsComponent::getVelocityY() const
     return velocityY;
 }
 
+PhysicsStateSnapshot PhysicsComponent::getSnapshot() const
+{
+    return PhysicsStateSnapshot{
+        positionX,
+        positionY,
+        velocityX,
+        velocityY
+    };
+}
+
+
 float PhysicsComponent::getMass() const
 {
     return mass;
 }
+
+

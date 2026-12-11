@@ -68,4 +68,16 @@ public:
     {
         return fixedDt;
     }
+
+
+    // Returns the interpolation alpha for the current frame, clamped to [0, 1]
+    double getInterpolationAlpha() const
+    {
+        return std::clamp(
+            accumulator / fixedDt,
+            0.0,
+            1.0
+        );
+    }
+
 };

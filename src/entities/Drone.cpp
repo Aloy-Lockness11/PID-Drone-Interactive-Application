@@ -1,6 +1,7 @@
 
 #include "Drone.hpp"
-    
+
+#include "simulation/PhysicsStateInterpolator.hpp"
 
 Drone::Drone(
     const RenderingConfig& renderingConfig,
@@ -8,11 +9,17 @@ Drone::Drone(
     : config(renderingConfig),
       physics(1.0f, physicsConfig)
 {
+    
+
     // Position of the complete drone in the window
     setPosition({
         config.toScreenX(0.f),
         config.toScreenY(0.f)
     });
+
+    // Initialise both snapshots from the starting physics state
+    previousPhysicsState = physics.getSnapshot();
+    currentPhysicsState = physics.getSnapshot();
 
     // Body
     body.setSize({50.f, 15.f});
@@ -87,17 +94,31 @@ void Drone::applyHorizontalForce(float force)
 
 void Drone::update(float dt)
 {
-    // Settle small horizontal velocities to zero
-    // physics.settleHorizontalVelocity(0.01f);
+    // Save the state before advancing physics
+    previousPhysicsState = currentPhysicsState;
 
-    // Update physical position and velocity
+    // Advance the actual physics simulation
     physics.update(dt);
 
-    // Convert physical X position to screen pixels
-    const float screenX =
-        config.toScreenX(physics.getPositionX());
-
-    // Preserve manual vertical movement for now
-    setPosition({screenX, getPosition().y});
+    // Capture the newly calculated state
+    currentPhysicsState = physics.getSnapshot();
 }
 
+
+void Drone::updateRenderPosition(double alpha)
+{
+    // Interpolate between the two physics snapshots
+    const PhysicsStateSnapshot interpolated =
+        PhysicsStateInterpolator::interpolate(
+            previousPhysicsState,
+            currentPhysicsState,
+            alpha
+        );
+
+    // Convert physical X position (metres) to screen pixels
+    const float screenX =
+        config.toScreenX(interpolated.positionX);
+
+    // Preserve temporary direct vertical movement
+    setPosition({screenX, getPosition().y});
+}

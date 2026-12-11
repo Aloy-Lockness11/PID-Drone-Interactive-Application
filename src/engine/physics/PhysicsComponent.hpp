@@ -2,6 +2,7 @@
 #pragma once
 
 #include "engine/config/PhysicsConfig.hpp"
+#include "engine/physics/PhysicsStateSnapshot.hpp"
 
 class PhysicsComponent {
 private:
@@ -37,6 +38,8 @@ public:
 
     float getVelocityX() const;
     float getVelocityY() const;
+
+    PhysicsStateSnapshot getSnapshot() const;
 
     float getMass() const;
 

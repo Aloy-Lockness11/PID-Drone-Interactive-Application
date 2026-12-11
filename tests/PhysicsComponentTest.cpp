@@ -178,3 +178,34 @@ TEST(PhysicsComponentTest, AccumulatesVelocityAtHighUpdateFrequency)
     // After one second, velocity should be 4 m/s.
     EXPECT_NEAR(physics.getVelocityX(), 4.0f, 0.0001f);
 }
+
+
+TEST(PhysicsComponentTest, SnapshotPreservesCapturedState)
+{
+    // Disable damping to isolate motion
+    PhysicsConfig config;
+    config.linearDamping = 0.0f;
+
+    PhysicsComponent physics(1.0f, config);
+
+    // Accelerate the object for one second
+    physics.applyForce(10.0f, 0.0f);
+    physics.update(1.0f);
+
+    // Capture the current physical state
+    const PhysicsStateSnapshot snapshot = physics.getSnapshot();
+
+    // Advance the simulation further
+    physics.applyForce(10.0f, 0.0f);
+    physics.update(1.0f);
+
+    // The original snapshot must remain unchanged
+    EXPECT_FLOAT_EQ(snapshot.positionX, 5.0f);
+    EXPECT_FLOAT_EQ(snapshot.velocityX, 10.0f);
+
+    // The actual physics component should have moved
+    EXPECT_FLOAT_EQ(physics.getPositionX(), 20.0f);
+    EXPECT_FLOAT_EQ(physics.getVelocityX(), 20.0f);
+}
+
+
